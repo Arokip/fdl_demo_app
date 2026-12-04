@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'task.dart';
+import 'studio.dart';
 
 const _legacy = '''
 {
@@ -28,7 +29,8 @@ class DocumentExchange extends StatefulWidget {
 
 class _DocumentExchangeState extends State<DocumentExchange> {
   static const _savedKey = 'diagram_gallery.document';
-  final _diagram = createWorkflow();
+  final _diagram = createWorkflow(vertical: true);
+  Size _viewport = Size.zero;
   final _json = TextEditingController();
   String _status = 'Save the diagram or load a legacy sample.';
 
@@ -74,7 +76,7 @@ class _DocumentExchangeState extends State<DocumentExchange> {
   void _load() {
     try {
       _diagram.deserialize(_json.text, mode: DiagramImportMode.replace);
-      _diagram.resetCanvasView();
+      centerBoard(_diagram, _viewport);
       setState(
         () => _status =
             'Loaded ${_diagram.components.length} tasks and ${_diagram.links.length} links.',
@@ -94,13 +96,19 @@ class _DocumentExchangeState extends State<DocumentExchange> {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
-      final diagram = DiagramEditor<WorkflowTask, void>(
-        controller: _diagram,
-        linksOnTop: false,
-        enableDefaultComponentDrag: true,
-        componentBuilder: (_, component) => Card(
-          child: Center(child: Text(component.data?.title ?? component.id)),
-        ),
+      final diagram = BoardViewport(
+        onOpen: (size) => centerBoard(_diagram, size),
+        builder: (_, size) {
+          _viewport = size;
+          return DiagramEditor<WorkflowTask, void>(
+            controller: _diagram,
+            linksOnTop: false,
+            enableDefaultComponentDrag: true,
+            componentBuilder: (_, component) => Card(
+              child: Center(child: Text(component.data?.title ?? component.id)),
+            ),
+          );
+        },
       );
       final controls = SingleChildScrollView(
         padding: const EdgeInsets.all(14),

@@ -2,6 +2,8 @@ import 'package:diagram_editor/diagram_editor.dart';
 import 'package:flutter/material.dart';
 
 import 'task.dart';
+import 'studio.dart';
+import 'wire_settings.dart';
 
 class WorkflowDemo extends StatefulWidget {
   const WorkflowDemo({super.key});
@@ -10,7 +12,8 @@ class WorkflowDemo extends StatefulWidget {
 }
 
 class _WorkflowDemoState extends State<WorkflowDemo> {
-  final _controller = createWorkflow();
+  late final bool _vertical;
+  late final DiagramController<WorkflowTask, void> _controller;
   late final _editing = DiagramEditing<WorkflowTask, void>(_controller);
   late final _detail = DiagramController<WorkflowTask, void>.viewOf(
     _controller,
@@ -25,11 +28,17 @@ class _WorkflowDemoState extends State<WorkflowDemo> {
   bool _multi = false;
   String? _source;
   Size _viewport = Size.zero;
-  int _serial = 3;
+  int _serial = 6;
+  String? _selectedWire;
+  bool _initialized = false;
 
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_initialized) return;
+    _initialized = true;
+    _vertical = MediaQuery.sizeOf(context).width < 700;
+    _controller = createWorkflow(vertical: _vertical);
     _editing.addListener(_refresh);
   }
 
@@ -47,6 +56,7 @@ class _WorkflowDemoState extends State<WorkflowDemo> {
   }
 
   void _select(String id) {
+    _selectedWire = null;
     final source = _source;
     if (source != null) {
       if (_controller.canConnect(
@@ -75,13 +85,29 @@ class _WorkflowDemoState extends State<WorkflowDemo> {
         _controller.viewportToDiagram(_viewport.center(Offset.zero)) -
         taskSize.center(Offset.zero);
     final id = _controller.addComponent(
-      createTask('$type ${++_serial}', position, type: type),
+      createTask(
+        '$type ${++_serial}',
+        position,
+        type: type,
+        vertical: _vertical,
+      ),
     );
     _editing.select(id);
   }
 
+  bool get _canStartConnection =>
+      _editing.selectedIds.length == 1 &&
+      _controller
+          .getComponent(_editing.selectedIds.single)
+          .ports
+          .containsKey('out');
+
   void _action(String action) {
     switch (action) {
+      case 'connect':
+        setState(
+          () => _source = _source == null ? _editing.selectedIds.single : null,
+        );
       case 'source':
         _add('Source');
       case 'output':
@@ -115,21 +141,33 @@ class _WorkflowDemoState extends State<WorkflowDemo> {
     editing: _editing,
     autofocus: true,
     child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Material(
-          color: Colors.white,
+          color: const Color(0xfff0efe9),
           child: Wrap(
+            alignment: WrapAlignment.start,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 child: Text('${_controller.components.length} tasks'),
               ),
-              IconButton(
-                tooltip: 'Add task',
-                icon: const Icon(Icons.add),
-                onPressed: _add,
-              ),
+              if (!_vertical)
+                Tooltip(
+                  message: 'Add task',
+                  child: TextButton.icon(
+                    onPressed: _add,
+                    icon: const Icon(Icons.add, size: 18),
+                    label: const Text('Add task'),
+                  ),
+                )
+              else
+                IconButton(
+                  tooltip: 'Add task',
+                  onPressed: _add,
+                  icon: const Icon(Icons.add),
+                ),
               IconButton(
                 tooltip: 'Undo',
                 icon: const Icon(Icons.undo),
@@ -140,26 +178,52 @@ class _WorkflowDemoState extends State<WorkflowDemo> {
                 icon: const Icon(Icons.redo),
                 onPressed: _editing.canRedo ? _editing.redo : null,
               ),
-              IconButton(
-                tooltip: 'Connect',
-                icon: Icon(_source == null ? Icons.link : Icons.link_off),
-                onPressed:
-                    _editing.selectedIds.length == 1 &&
-                        _controller
-                            .getComponent(_editing.selectedIds.single)
-                            .ports
-                            .containsKey('out')
-                    ? () => setState(
-                        () => _source = _source == null
-                            ? _editing.selectedIds.single
-                            : null,
-                      )
-                    : null,
+              if (!_vertical)
+                IconButton(
+                  tooltip: 'Connect',
+                  icon: Icon(_source == null ? Icons.link : Icons.link_off),
+                  onPressed: _canStartConnection
+                      ? () => _action('connect')
+                      : null,
+                ),
+              Tooltip(
+                message: 'Connector style',
+                child: TextButton.icon(
+                  icon: const Icon(Icons.gesture, size: 19),
+                  label: Text(_vertical ? 'Wires' : 'Connector style'),
+                  onPressed: _controller.links.isEmpty
+                      ? null
+                      : () => editWireSettings(
+                          context,
+                          _controller,
+                          _editing,
+                          _controller.links.containsKey(_selectedWire)
+                              ? _selectedWire
+                              : null,
+                        ),
+                ),
               ),
+              if (!_vertical)
+                IconButton(
+                  tooltip: 'Fit diagram',
+                  onPressed: () => centerBoard(_controller, _viewport),
+                  icon: const Icon(Icons.fit_screen_outlined),
+                ),
               PopupMenuButton<String>(
                 tooltip: 'Editing options',
                 onSelected: _action,
                 itemBuilder: (_) => [
+                  if (_vertical)
+                    PopupMenuItem(
+                      value: 'connect',
+                      enabled: _canStartConnection,
+                      child: Text(
+                        _source == null
+                            ? 'Connect selected task'
+                            : 'Cancel connection',
+                      ),
+                    ),
+
                   const PopupMenuItem(
                     value: 'source',
                     child: Text('Add source'),
@@ -210,77 +274,53 @@ class _WorkflowDemoState extends State<WorkflowDemo> {
             ],
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-          child: Text(
-            _source != null
-                ? 'Tap the destination task header.'
-                : 'Drag a header to move a task. Drag a port to connect.',
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-        ),
+        if (_source != null) const Text('Tap the destination task header.'),
         Expanded(
-          child: LayoutBuilder(
-            builder: (context, box) {
-              _viewport = box.biggest;
+          child: BoardViewport(
+            onOpen: (size) => centerBoard(_controller, size),
+            builder: (context, size) {
+              _viewport = size;
               return Stack(
                 fit: StackFit.expand,
                 children: [
                   DiagramEditor<WorkflowTask, void>(
                     controller: _controller,
                     linksOnTop: false,
-                    enableDefaultLinkControl: false,
-                    enableDefaultJointControl: false,
+                    onLinkTap: (id) => setState(() => _selectedWire = id),
+                    backgroundBuilder: (_) =>
+                        boardGrid(_controller, const Color(0xffcbd3cc)),
                     onCanvasTap: () {
+                      _selectedWire = null;
+                      _controller.hideAllLinkJoints();
                       _editing.clearSelection();
                       setState(() => _source = null);
                     },
                     onComponentTap: _select,
                     editing: _editing,
-                    componentBuilder: (_, component) => Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        TaskCard(
-                          key: ValueKey(component.id),
-                          task: component.data!,
-                          type: component.type!,
-                          selected: _editing.selectedIds.contains(component.id),
-                          onChange: (task) =>
-                              _controller.setComponentData(component.id, task),
-                        ),
-                        for (final port in component.ports.entries)
-                          Align(
-                            alignment: port.value,
-                            child: DiagramPortHandle<WorkflowTask, void>(
-                              controller: _controller,
-                              componentId: component.id,
-                              port: port.key,
-                              canStart: port.key == 'out',
-                              canAccept: port.key == 'in',
-                              routing: LinkRouting.orthogonal,
-                              linkStyle: workflowLinkStyle,
-                              child: Semantics(
-                                label:
-                                    '${component.data!.title} ${port.key} port',
-                                child: Container(
-                                  color: Colors.transparent,
-                                  width: 44,
-                                  height: 40,
-                                  child: Align(
-                                    alignment: port.value,
-                                    child: Icon(
-                                      port.key == 'out'
-                                          ? Icons.circle
-                                          : Icons.circle_outlined,
-                                      color: taskInk,
-                                      size: 12,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
+                    portHitSize: 44,
+                    portBuilder: (_, node, name) =>
+                        DiagramPortHandle<WorkflowTask, void>(
+                          key: ValueKey('port-${node.id}-$name'),
+                          controller: _controller,
+                          componentId: node.id,
+                          port: name,
+                          canStart: name == 'out',
+                          canAccept: name == 'in',
+                          color: deskStyle(node.data!.desk).ink,
+                          diameter: 12,
+                          routing: LinkRouting.smooth,
+                          linkStyle: workflowLinkStyle.copyWith(
+                            color: deskStyle(node.data!.desk).ink,
                           ),
-                      ],
+                          semanticLabel: '${node.data!.title} $name port',
+                        ),
+                    componentBuilder: (_, component) => TaskCard(
+                      key: ValueKey(component.id),
+                      task: component.data!,
+                      type: component.type!,
+                      selected: _editing.selectedIds.contains(component.id),
+                      onChange: (task) =>
+                          _controller.setComponentData(component.id, task),
                     ),
                   ),
                   if (_map)

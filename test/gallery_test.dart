@@ -57,7 +57,10 @@ void main() {
         )
         .toList();
     expect(views[1].controller.canvasScale, .65);
-    expect(views.first.controller.canvasScale, 1);
+    expect(identical(views.first.controller, views[1].controller), isFalse);
+    final before = views.first.controller.canvasPosition;
+    views[1].controller.panCanvas(const Offset(20, 30));
+    expect(views.first.controller.canvasPosition, before);
   });
 
   testWidgets('dragging a workflow output port adds an undoable routed edge', (
@@ -80,11 +83,11 @@ void main() {
     final target = handles.evaluate().firstWhere((w) {
       final h = w.widget as DiagramPortHandle<WorkflowTask, void>;
       return h.componentId != 'output' &&
-          h.controller.getComponent(h.componentId).type == 'Output' &&
+          h.controller!.getComponent(h.componentId!).type == 'Output' &&
           h.port == 'in';
     });
     final diagram =
-        (source.widget as DiagramPortHandle<WorkflowTask, void>).controller;
+        (source.widget as DiagramPortHandle<WorkflowTask, void>).controller!;
     final start = tester.getCenter(find.byElementPredicate((e) => e == source));
     final end = tester.getCenter(find.byElementPredicate((e) => e == target));
     await tester.timedDragFrom(
@@ -100,11 +103,11 @@ void main() {
     );
     expect(
       [link.sourceComponentId, link.sourcePort, link.targetPort, link.routing],
-      ['brief', 'out', 'in', LinkRouting.orthogonal],
+      ['brief', 'out', 'in', LinkRouting.smooth],
     );
     await tester.tap(find.byTooltip('Undo'));
     await tester.pumpAndSettle();
-    expect(diagram.links.length, 2);
+    expect(diagram.links.length, 6);
   });
 
   testWidgets('rainbow component fits its 400 by 300 node', (tester) async {
@@ -189,13 +192,13 @@ void main() {
     await tester.pumpWidget(const MyApp());
     await tester.tap(find.text('Workflow editor'));
     await tester.pumpAndSettle();
-    expect(find.text('3 tasks'), findsOneWidget);
+    expect(find.text('6 tasks'), findsOneWidget);
     await tester.tap(find.byTooltip('Add task'));
     await tester.pumpAndSettle();
-    expect(find.text('4 tasks'), findsOneWidget);
+    expect(find.text('7 tasks'), findsOneWidget);
     await tester.tap(find.byTooltip('Undo'));
     await tester.pumpAndSettle();
-    expect(find.text('3 tasks'), findsOneWidget);
+    expect(find.text('6 tasks'), findsOneWidget);
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(find.text('Diagram gallery'), findsOneWidget);
@@ -205,6 +208,7 @@ void main() {
     'legacy document is importable and invalid input keeps the diagram',
     (tester) async {
       await tester.pumpWidget(const MyApp());
+      await tester.ensureVisible(find.text('Document exchange'));
       await tester.tap(find.text('Document exchange'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Legacy sample'));
@@ -223,6 +227,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(const MyApp());
+    await tester.ensureVisible(find.text('Frame benchmark'));
     await tester.tap(find.text('Frame benchmark'));
     await tester.pumpAndSettle();
     expect(find.text('1,000 nodes · 975 links'), findsOneWidget);

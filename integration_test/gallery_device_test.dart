@@ -23,6 +23,7 @@ void main() {
     });
     app.main();
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Document exchange'));
     await tester.tap(find.text('Document exchange'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Legacy sample'));
@@ -55,10 +56,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Add task'));
     await tester.pumpAndSettle();
-    expect(find.text('4 tasks'), findsOneWidget);
+    expect(find.text('7 tasks'), findsOneWidget);
     await tester.tap(find.byTooltip('Undo'));
     await tester.pumpAndSettle();
-    expect(find.text('3 tasks'), findsOneWidget);
+    expect(find.text('6 tasks'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Frame benchmark'));

@@ -3,8 +3,12 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'complex_example/complex_editor.dart';
 import 'gallery/benchmark.dart';
+import 'gallery/patch_bay.dart';
+import 'gallery/lineage.dart';
+import 'gallery/dispatch.dart';
 import 'gallery/document_exchange.dart';
 import 'gallery/workflow.dart';
+import 'gallery/studio.dart';
 import 'grid_example/grid_editor.dart';
 import 'hierarchical_example/hierarchical_editor.dart';
 import 'ports_example/ports_editor.dart';
@@ -27,12 +31,44 @@ const _examples = <_Example>[
   (
     path: '/workflow',
     title: 'Workflow editor',
-    description: 'Build a data pipeline with editable task cards.',
+    description:
+        'Prepare the morning edition with six connected newsroom tasks.',
     guide:
-        'Edit a title or toggle Done inside a task. Drag the card header to move it. Tap a header to select a card. Use the toolbar to add, copy, paste or delete. Drag a filled output port onto a hollow input port, or select a task, tap Connect and tap the destination header. Source tasks only send data. Output tasks only receive it. Open the map to navigate, or open a second view to pan independently.',
+        'Edit a headline or change a task’s status. Drag between the colored ports on the edges of cards to connect tasks. Drag the middle of a connection to introduce a bend. Tap a connection and use Connector style to change its route, radius, tension or arrowhead. With no connection selected the style applies to every wire. Editing options include layout, undoable commands and an independent view.',
     file: 'gallery/workflow.dart',
     icon: Icons.account_tree_outlined,
     body: WorkflowDemo(),
+  ),
+  (
+    path: '/patch-bay',
+    title: 'Audio patch bay',
+    description:
+        'Patch a virtual studio and follow the signal to the monitors.',
+    guide:
+        'Tap a module to inspect its gain. Adjust the slider or mute a module and watch the signal levels propagate down its cables. Drag an output jack to the input of a later stage to add a cable. Tap an existing cable to unpatch it. This is a signal-level simulation.',
+    file: 'gallery/patch_bay.dart',
+    icon: Icons.graphic_eq,
+    body: PatchBay(),
+  ),
+  (
+    path: '/lineage',
+    title: 'Warehouse lineage',
+    description: 'Trace the inputs behind two warehouse reports.',
+    guide:
+        'Tap a report or model to trace every dataset contributing to it. Its upstream paths retain color. Move a table or drag a connection to reshape its bends.',
+    file: 'gallery/lineage.dart',
+    icon: Icons.schema_outlined,
+    body: LineageDemo(),
+  ),
+  (
+    path: '/state-machine',
+    title: 'Dispatch states',
+    description: 'Send a shipment through a branching state machine.',
+    guide:
+        'Advance the shipment with the available actions. Blue paths lead out of the current state and green paths record its history. Tap any state to inspect it. Reset starts a new shipment.',
+    file: 'gallery/dispatch.dart',
+    icon: Icons.local_shipping_outlined,
+    body: DispatchDemo(),
   ),
   (
     path: '/documents',
@@ -162,7 +198,34 @@ class _ExampleScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: Text(example.title),
+      backgroundColor: example.path == '/workflow'
+          ? const Color(0xfffcfbf7)
+          : null,
+      toolbarHeight: example.path == '/workflow' ? 78 : kToolbarHeight,
+      titleSpacing: 4,
+      title: example.path == '/workflow'
+          ? const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Morning edition',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: 'Spectral',
+                    fontWeight: FontWeight.w600,
+                    fontSize: 30,
+                    height: 1.13,
+                    color: pressInk,
+                  ),
+                ),
+                Text(
+                  'Newsroom production board',
+                  style: TextStyle(fontSize: 13, color: Color(0xff56645b)),
+                ),
+              ],
+            )
+          : Text(example.title),
       actions: [
         IconButton(
           tooltip: 'Instructions',
@@ -209,8 +272,6 @@ class HomeScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(Icons.account_tree_rounded, size: 40, color: _teal),
-                const SizedBox(height: 12),
                 Text(
                   'Diagram gallery',
                   style: Theme.of(context).textTheme.displaySmall?.copyWith(
@@ -221,14 +282,19 @@ class HomeScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 const Text(
-                  'Interactive examples for Flutter diagram_editor 2.0.',
+                  'Open a board to explore its connections, move nodes and change the diagram.',
                 ),
                 const SizedBox(height: 24),
-                _Section(title: 'Editor tools', examples: _examples.take(3)),
+                const _FeaturedBoards(),
+                const SizedBox(height: 24),
+                _Section(
+                  title: 'Editor tools',
+                  examples: _examples.skip(4).take(2),
+                ),
                 const SizedBox(height: 24),
                 _Section(
                   title: 'Component examples',
-                  examples: _examples.skip(3),
+                  examples: _examples.skip(6),
                 ),
                 const SizedBox(height: 20),
                 Wrap(
@@ -315,4 +381,167 @@ class _Section extends StatelessWidget {
       ),
     ],
   );
+}
+
+const _previewColors = [
+  Color(0xffe6ece3),
+  Color(0xff2a3a43),
+  Color(0xffe1e9f4),
+  Color(0xfff0e9d8),
+];
+
+class _FeaturedBoards extends StatelessWidget {
+  const _FeaturedBoards();
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final cols = box.maxWidth < 640 ? 1 : 2;
+      final width = (box.maxWidth - 14 * (cols - 1)) / cols;
+      return Wrap(
+        spacing: 14,
+        runSpacing: 12,
+        children: [
+          for (final (i, item) in _examples.take(4).indexed)
+            SizedBox(
+              width: width,
+              child: Card(
+                margin: EdgeInsets.zero,
+                clipBehavior: Clip.antiAlias,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(9),
+                  side: const BorderSide(color: Color(0xffc7d4d7)),
+                ),
+                color: Colors.white,
+                child: InkWell(
+                  onTap: () => Navigator.pushNamed(context, item.path),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: width < 450 ? 82 : 108,
+                        height: 96,
+                        color: _previewColors[i],
+                        child: CustomPaint(painter: _BoardPreview(i)),
+                      ),
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 9,
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                item.title,
+                                style: const TextStyle(
+                                  color: _ink,
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(height: 3),
+                              Text(
+                                item.description,
+                                style: const TextStyle(fontSize: 13),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const Padding(
+                        padding: EdgeInsets.only(right: 11),
+                        child: Icon(Icons.north_east, size: 16, color: _ink),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
+      );
+    },
+  );
+}
+
+class _BoardPreview extends CustomPainter {
+  const _BoardPreview(this.index);
+  final int index;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final palette = [
+      const [Color(0xff55756f), Color(0xff99615e)],
+      const [Color(0xff78d3c4), Color(0xffe7a772)],
+      const [Color(0xff546f9b), Color(0xff8a6ea2)],
+      const [Color(0xff335b9b), Color(0xff59816e)],
+    ][index];
+    final positions = <List<Offset>>[
+      [
+        const Offset(.13, .5),
+        const Offset(.47, .25),
+        const Offset(.47, .75),
+        const Offset(.84, .5),
+      ],
+      [
+        const Offset(.16, .3),
+        const Offset(.16, .7),
+        const Offset(.84, .31),
+        const Offset(.84, .69),
+      ],
+      [
+        const Offset(.15, .26),
+        const Offset(.15, .72),
+        const Offset(.54, .51),
+        const Offset(.86, .51),
+      ],
+      [
+        const Offset(.18, .22),
+        const Offset(.46, .51),
+        const Offset(.79, .28),
+        const Offset(.79, .72),
+      ],
+    ][index].map((p) => Offset(p.dx * size.width, p.dy * size.height)).toList();
+    final wires = [
+      [(0, 1), (0, 2), (1, 3), (2, 3)],
+      [(0, 3), (1, 2)],
+      [(0, 2), (1, 2), (2, 3)],
+      [(0, 1), (1, 2), (1, 3)],
+    ][index];
+    final pen = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+    for (final (a, b) in wires) {
+      final s = positions[a], t = positions[b], x = (s.dx + t.dx) / 2;
+      pen.color = palette[a % 2];
+      final path = Path()..moveTo(s.dx, s.dy);
+      if (index == 2) {
+        path
+          ..lineTo(x, s.dy)
+          ..lineTo(x, t.dy)
+          ..lineTo(t.dx, t.dy);
+      } else {
+        path.cubicTo(x, s.dy, x, t.dy, t.dx, t.dy);
+      }
+      canvas.drawPath(path, pen);
+    }
+    for (final (i, p) in positions.indexed) {
+      final rect = Rect.fromCenter(
+        center: p,
+        width: index == 1 ? 13 : 15,
+        height: index == 1 ? 13 : 11,
+      );
+      final shape = RRect.fromRectAndRadius(
+        rect,
+        Radius.circular(index == 1 || index == 3 ? 8 : 2),
+      );
+      canvas.drawRRect(
+        shape,
+        Paint()..color = index == 1 ? const Color(0xff31444d) : Colors.white,
+      );
+      canvas.drawRRect(shape, pen..color = palette[i % 2]);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_BoardPreview old) => old.index != index;
 }

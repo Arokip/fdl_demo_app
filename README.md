@@ -1,12 +1,22 @@
 # Flutter diagram gallery
 
-Nine interactive examples for diagram_editor 2.0. Open the gallery on a phone or desktop and choose an example. Each screen includes instructions and a link to its Dart source. [Open the gallery](https://arokip.github.io/fdl_demo_app/).
+Twelve runnable examples use the public diagram_editor API. Each board supports touch and mouse input and links back to its source. [Open the gallery](https://arokip.github.io/fdl_demo_app/).
 
-<img src="doc/images/gallery-iphone.png" alt="Example gallery on iPhone" width="220"> <img src="doc/images/workflow-iphone.png" alt="Editable three-stage workflow with directional ports and minimap" width="220">
+[![Morning edition production board](doc/images/workflow-desktop.png)](https://arokip.github.io/fdl_demo_app/#/workflow)
+
+| Prepared board | What to try | Source |
+| --- | --- | --- |
+| [Morning edition](https://arokip.github.io/fdl_demo_app/#/workflow) | Edit the headline of a task, mark it ready and drag a colored output port to an input. Tap a wire and choose **Connector style** (or **Wires** on a phone). Switch between direct lines, rounded elbows and smooth curves, change the marker and drag the line itself to add a bend. Undo restores the previous graph. | [Workflow](lib/gallery/workflow.dart), [task widgets](lib/gallery/task.dart), [connector inspector](lib/gallery/wire_settings.dart) |
+| [Audio patch bay](https://arokip.github.io/fdl_demo_app/#/patch-bay) | Route seven modules, select a signal processor and adjust its gain or mute it. Tap a cable to unpatch it, then drag between its jacks to reconnect. The meters downstream of the module recompute from the current cable graph. The simulation displays levels and runs without audio hardware. | [Patch bay](lib/gallery/patch_bay.dart) |
+| [Warehouse lineage](https://arokip.github.io/fdl_demo_app/#/lineage) | Compare the finance and returns reports. Tap a dataset to trace all of its upstream dependencies, then rearrange the nodes and edit a connection. Each table carries its schema or downstream use. | [Lineage](lib/gallery/lineage.dart) |
+| [Dispatch states](https://arokip.github.io/fdl_demo_app/#/state-machine) | Advance a shipment through queued, packed, booked and delivered. Try the cancellation or address-hold branch, follow its recorded path and reset the shipment to explore another branch. | [State machine](lib/gallery/dispatch.dart) |
+
+<img src="doc/images/workflow-iphone.png" alt="Editable newsroom diagram in portrait on an iPhone" width="200"> <img src="doc/images/patch-bay-iphone.png" alt="Signal cables, module levels and a gain control" width="200"> <img src="doc/images/lineage-iphone.png" alt="Traced upstream warehouse dependencies" width="200"> <img src="doc/images/dispatch-iphone.png" alt="Interactive state machine for dispatching a parcel" width="200">
+
+## Focused examples
 
 | Example | What to try |
 | --- | --- |
-| [Workflow editor](lib/gallery/workflow.dart) | Edit task titles, drag between named ports, arrange a pipeline, undo edits, copy and paste a selection, navigate a minimap and open a second viewport. |
 | [Document exchange](lib/gallery/document_exchange.dart) | Save a diagram on the device, copy its JSON, replace the graph from a legacy sample and export the migrated document. |
 | [Frame benchmark](lib/gallery/benchmark.dart) | Measure a repeatable five-second pan, zoom or node drag with viewport culling on or off. |
 | [Shape editor](lib/simple_diagram_editor/widget/editor.dart) | Drag custom shapes onto the canvas and style or connect them. |
@@ -18,7 +28,7 @@ Nine interactive examples for diagram_editor 2.0. Open the gallery on a phone or
 
 ## Try it on a phone
 
-Open the hosted gallery in a mobile browser. Android users can also download the installable example app from the [2.0.0 gallery release](https://github.com/Arokip/fdl_demo_app/releases/tag/v2.0.0). The APK uses a development signing key for device testing. To test on an iPhone, use Safari or run the iOS app from source with development signing.
+Open the hosted gallery in a mobile browser. Android users can also download the installable example app from the [2.0.0 gallery release](https://github.com/Arokip/fdl_demo_app/releases/tag/v2.0.0%2B2). The APK uses a development signing key for device testing. To test on an iPhone, use Safari or run the iOS app from source with development signing.
 
 ## Run locally
 
@@ -52,10 +62,21 @@ flutter pub get
 flutter analyze
 flutter test
 flutter test integration_test/gallery_device_test.dart -d DEVICE_ID
+flutter test integration_test/gallery_showcases_test.dart -d DEVICE_ID
 flutter build web --release --no-web-resources-cdn --base-href /fdl_demo_app/
 flutter build apk --release
 ```
 
-The integration test saves and reopens a migrated document, edits a workflow and runs the benchmark on the target. For installation testing, the Android release build uses the local debug key and produces `build/app/outputs/flutter-apk/app-release.apk`. Device saves are local to the app or browser origin.
+The device tests save and reopen a migrated document, edit a workflow, run the benchmark and exercise all four prepared boards. To capture the boards as they render on an iPhone simulator, run the showcase driver:
+
+```sh
+flutter drive --target integration_test/gallery_showcases_test.dart \
+  --driver test_driver/gallery_screenshots.dart \
+  --dart-define=CAPTURE_GALLERY=true -d DEVICE_ID
+```
+
+The driver writes gallery, workflow, audio, lineage and state-machine PNGs under `build/showcase-screenshots/`. Override the output directory with `GALLERY_SCREENSHOTS`. The bundled Spectral typeface is distributed under the [SIL Open Font License](assets/fonts/Spectral-OFL.txt).
+
+For installation testing, the Android release build uses the local debug key and produces `build/app/outputs/flutter-apk/app-release.apk`. Device saves are local to the app or browser origin.
 
 GitHub Actions checks out the matching library branch when available and falls back to its master branch. A manual workflow run can pin a library tag or commit using `library_ref`. The workflow analyzes, tests and builds each change. Master builds deploy the generated site to GitHub Pages using the Actions publishing source.
