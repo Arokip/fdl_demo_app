@@ -72,9 +72,9 @@ ComponentData<WorkflowTask> createTask(
   type: type,
   ports: {
     if (type != 'Output')
-      'out': vertical ? const Alignment(0, 1.08) : const Alignment(1.05, 0),
+      'out': vertical ? Alignment.bottomCenter : Alignment.centerRight,
     if (type != 'Source')
-      'in': vertical ? const Alignment(0, -1.08) : const Alignment(-1.05, 0),
+      'in': vertical ? Alignment.topCenter : Alignment.centerLeft,
   },
   data: WorkflowTask(title, done: done, desk: desk),
 );
@@ -133,8 +133,6 @@ const workflowLinkStyle = LinkStyle(
   lineWidth: 2.7,
   arrowType: ArrowType.chevron,
   arrowSize: 10,
-  sourceGap: 6,
-  targetGap: 8,
   curvature: .43,
   cornerRadius: 16,
 );

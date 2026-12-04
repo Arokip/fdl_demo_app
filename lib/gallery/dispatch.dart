@@ -181,8 +181,11 @@ class _DispatchDemoState extends State<DispatchDemo> {
                 height: 8,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: current == n.id ? _blue : const Color(0xff939e98),
-                  border: Border.all(color: Colors.white, width: 1),
+                  color: port == 'out' ? Colors.white : null,
+                  border: Border.all(
+                    color: current == n.id ? _blue : const Color(0xff68756e),
+                    width: 2,
+                  ),
                 ),
               ),
             ),

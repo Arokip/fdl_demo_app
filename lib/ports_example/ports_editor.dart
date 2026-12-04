@@ -15,6 +15,7 @@ class PortsDiagramEditor extends StatefulWidget {
 
 class PortsDiagramEditorState extends State<PortsDiagramEditor> {
   final DiagramController<dynamic, void> controller = DiagramController<dynamic, void>(
+    linkEndpointAligner: LinkAttachment.center(),
     canvasConfig: const CanvasConfig(
       backgroundColor: Color(0xFFE0E0E0),
     ),

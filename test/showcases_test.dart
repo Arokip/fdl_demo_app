@@ -90,8 +90,56 @@ void main() {
             ),
             isTrue,
           );
+          for (final link in editor.controller.links.values) {
+            for (final (id, name, fraction, input) in [
+              (link.sourceComponentId, link.sourcePort!, 0.0, false),
+              (link.targetComponentId, link.targetPort!, 1.0, true),
+            ]) {
+              final node = editor.controller.getComponent(id);
+              final anchor = node.ports[name]!;
+              final expected = width < 700
+                  ? (input ? Alignment.topCenter : Alignment.bottomCenter)
+                  : (input ? Alignment.centerLeft : Alignment.centerRight);
+              expect(anchor, expected, reason: '$title $id $name');
+              final center = node.position + node.getPointOnComponent(anchor);
+              expect(
+                (link.pointAt(fraction) - center).distance,
+                lessThan(.1),
+                reason: '$title endpoint of ${link.id}',
+              );
+            }
+          }
           switch (title) {
             case 'Workflow editor':
+              final handles = find.byType(
+                DiagramPortHandle<WorkflowTask, void>,
+              );
+              expect(handles, findsNWidgets(10));
+              for (final element in handles.evaluate()) {
+                final handle =
+                    element.widget as DiagramPortHandle<WorkflowTask, void>;
+                final task = editor.controller
+                    .getComponent(handle.componentId!)
+                    .data;
+                final card = tester.getRect(
+                  find.byWidgetPredicate(
+                    (w) => w is TaskCard && identical(w.task, task),
+                  ),
+                );
+                final input = handle.port == 'in';
+                final edgeCenter = width < 700
+                    ? (input ? card.topCenter : card.bottomCenter)
+                    : (input ? card.centerLeft : card.centerRight);
+                final handleCenter = tester.getCenter(
+                  find.byElementPredicate((e) => e == element),
+                );
+                expect(
+                  (handleCenter - edgeCenter).distance,
+                  lessThan(.01),
+                  reason:
+                      '${handle.componentId} ${handle.port} at width $width',
+                );
+              }
               await tester.tap(find.byTooltip('Connector style'));
               await tester.pumpAndSettle();
               await tester.tap(find.text('Elbow'));

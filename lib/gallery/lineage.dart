@@ -173,7 +173,7 @@ class _LineageDemoState extends State<LineageDemo> {
               width: 9,
               height: 9,
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: port == 'in' ? null : Colors.white,
                 border: Border.all(color: node.data!.color, width: 2),
               ),
             ),

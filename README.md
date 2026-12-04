@@ -11,7 +11,7 @@ Twelve runnable examples use the public diagram_editor API. Each board supports 
 | [Warehouse lineage](https://arokip.github.io/fdl_demo_app/#/lineage) | Compare the finance and returns reports. Tap a dataset to trace all of its upstream dependencies, then rearrange the nodes and edit a connection. Each table carries its schema or downstream use. | [Lineage](lib/gallery/lineage.dart) |
 | [Dispatch states](https://arokip.github.io/fdl_demo_app/#/state-machine) | Advance a shipment through queued, packed, booked and delivered. Try the cancellation or address-hold branch, follow its recorded path and reset the shipment to explore another branch. | [State machine](lib/gallery/dispatch.dart) |
 
-<img src="doc/images/workflow-iphone.png" alt="Editable newsroom diagram in portrait on an iPhone" width="200"> <img src="doc/images/patch-bay-iphone.png" alt="Signal cables, module levels and a gain control" width="200"> <img src="doc/images/lineage-iphone.png" alt="Traced upstream warehouse dependencies" width="200"> <img src="doc/images/dispatch-iphone.png" alt="Interactive state machine for dispatching a parcel" width="200">
+<img src="doc/images/workflow-mobile.png" alt="Editable newsroom diagram in a portrait mobile browser" width="200"> <img src="doc/images/patch-bay-mobile.png" alt="Signal cables, module levels and a gain control" width="200"> <img src="doc/images/lineage-mobile.png" alt="Traced upstream warehouse dependencies" width="200"> <img src="doc/images/dispatch-mobile.png" alt="Interactive state machine for dispatching a parcel" width="200">
 
 ## Focused examples
 
@@ -28,7 +28,7 @@ Twelve runnable examples use the public diagram_editor API. Each board supports 
 
 ## Try it on a phone
 
-Open the hosted gallery in a mobile browser. Android users can also download the installable example app from the [2.0.0 gallery release](https://github.com/Arokip/fdl_demo_app/releases/tag/v2.0.0%2B2). The APK uses a development signing key for device testing. To test on an iPhone, use Safari or run the iOS app from source with development signing.
+Open the hosted gallery in a mobile browser. Android users can also download the installable example app from the [2.0.0 gallery release](https://github.com/Arokip/fdl_demo_app/releases/tag/v2.0.0%2B3). The APK uses a development signing key for device testing. To test on an iPhone, use Safari or run the iOS app from source with development signing.
 
 ## Run locally
 

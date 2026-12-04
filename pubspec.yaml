@@ -1,7 +1,7 @@
 name: diagram_editor_apps
 description: Interactive Flutter diagram_editor examples and on-device frame benchmarks.
 publish_to: "none"
-version: 2.0.0+2
+version: 2.0.0+3
 
 environment:
   sdk: ">=3.11.0 <4.0.0"

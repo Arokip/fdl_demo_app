@@ -59,13 +59,9 @@ DiagramController<ExampleNode, void> exampleGraph({
         data: n,
         ports: {
           if (edges.any((e) => e.$2 == n.id))
-            'in': vertical
-                ? const Alignment(0, -1.06)
-                : const Alignment(-1.04, 0),
+            'in': vertical ? Alignment.topCenter : Alignment.centerLeft,
           if (edges.any((e) => e.$1 == n.id))
-            'out': vertical
-                ? const Alignment(0, 1.06)
-                : const Alignment(1.04, 0),
+            'out': vertical ? Alignment.bottomCenter : Alignment.centerRight,
         },
       ),
     );
@@ -84,8 +80,6 @@ DiagramController<ExampleNode, void> exampleGraph({
         curvature: .45,
         arrowType: arrow,
         arrowSize: 9,
-        sourceGap: 3,
-        targetGap: arrow == ArrowType.none ? 3 : 6,
         color: controller.getComponent(s).data!.color,
       ),
     );
