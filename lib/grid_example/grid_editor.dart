@@ -5,7 +5,7 @@ import 'package:diagram_editor_apps/grid_example/widget/basic_component.dart';
 import 'package:diagram_editor_apps/grid_example/widget/snap_switch.dart';
 import 'package:flutter/material.dart';
 
-void main() => runApp(const GridDiagramEditor());
+void main() => runApp(const MaterialApp(home: GridDiagramEditor()));
 
 enum Movement { topLeft, topRight, bottomLeft, bottomRight }
 
@@ -178,9 +178,14 @@ class GridDiagramEditorState extends State<GridDiagramEditor> {
   }
 
   @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      home: Scaffold(
+    return Scaffold(
         body: SafeArea(
           child: Stack(
             children: [
@@ -211,27 +216,9 @@ class GridDiagramEditorState extends State<GridDiagramEditor> {
                 isSnappingEnabled: isSnappingEnabled,
                 onToggle: switchIsSnappingEnabled,
               ),
-              Positioned(
-                bottom: 8,
-                left: 8,
-                child: ElevatedButton(
-                  style: ButtonStyle(
-                    backgroundColor: WidgetStateProperty.all(Colors.blue),
-                  ),
-                  child: const Row(
-                    children: [
-                      Icon(Icons.arrow_back, size: 16),
-                      SizedBox(width: 8),
-                      Text('BACK TO MENU'),
-                    ],
-                  ),
-                  onPressed: () => Navigator.pop(context),
-                ),
-              ),
             ],
           ),
         ),
-      ),
     );
   }
 }

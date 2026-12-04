@@ -37,7 +37,6 @@ class SimpleDemoEditorState extends State<SimpleDemoEditor> {
 
   @override
   void dispose() {
-    _miniMapTransformController.dispose();
     controller.dispose();
     super.dispose();
   }
@@ -86,7 +85,8 @@ class SimpleDemoEditorState extends State<SimpleDemoEditor> {
     ComponentData<dynamic> componentData,
     Offset targetPoint,
   ) {
-    Offset pointPosition = targetPoint -
+    Offset pointPosition =
+        targetPoint -
         (componentData.position + componentData.size.center(Offset.zero));
     pointPosition = Offset(
       pointPosition.dx / componentData.size.width,
@@ -99,8 +99,8 @@ class SimpleDemoEditorState extends State<SimpleDemoEditor> {
         final pointAlignment = pointPosition / pointPosition.distance;
         return Alignment(pointAlignment.dx, pointAlignment.dy);
       case 'crystal':
-        final pointAlignment = pointPosition /
-            (pointPosition.dx.abs() + pointPosition.dy.abs());
+        final pointAlignment =
+            pointPosition / (pointPosition.dx.abs() + pointPosition.dy.abs());
         return Alignment(pointAlignment.dx, pointAlignment.dy);
       default:
         Offset pointAlignment;
@@ -200,8 +200,7 @@ class SimpleDemoEditorState extends State<SimpleDemoEditor> {
   void duplicateSelected() {
     final duplicated = <String>[];
     for (final componentId in multipleSelected) {
-      final newId =
-          duplicateComponent(controller.getComponent(componentId));
+      final newId = duplicateComponent(controller.getComponent(componentId));
       duplicated.add(newId);
     }
     hideAllHighlights();
@@ -236,9 +235,11 @@ class SimpleDemoEditorState extends State<SimpleDemoEditor> {
   bool connectComponents(String? sourceId, String? targetId) {
     if (sourceId == null || targetId == null) return false;
     if (sourceId == targetId) return false;
-    if (controller.getComponent(sourceId).connections.any(
-          (c) =>
-              c is OutgoingConnection && c.otherComponentId == targetId,
+    if (controller
+        .getComponent(sourceId)
+        .connections
+        .any(
+          (c) => c is OutgoingConnection && c.otherComponentId == targetId,
         )) {
       return false;
     }
@@ -258,7 +259,9 @@ class SimpleDemoEditorState extends State<SimpleDemoEditor> {
   // -- Component builder --
 
   Widget buildComponentBody(
-      BuildContext context, ComponentData<MyComponentData> componentData) {
+    BuildContext context,
+    ComponentData<MyComponentData> componentData,
+  ) {
     switch (componentData.type) {
       case 'rect':
         return RectBody(componentData: componentData);
@@ -300,7 +303,9 @@ class SimpleDemoEditorState extends State<SimpleDemoEditor> {
   // -- Component overlay builder (highlight only, non-interactive) --
 
   Widget buildComponentOverlay(
-      BuildContext context, ComponentData<MyComponentData> componentData) {
+    BuildContext context,
+    ComponentData<MyComponentData> componentData,
+  ) {
     if (!(componentData.data?.isHighlightVisible ?? false)) {
       return const SizedBox.shrink();
     }
@@ -343,7 +348,9 @@ class SimpleDemoEditorState extends State<SimpleDemoEditor> {
   }
 
   Widget _componentTopOptions(
-      ComponentData<MyComponentData> componentData, BuildContext context) {
+    ComponentData<MyComponentData> componentData,
+    BuildContext context,
+  ) {
     final pos = controller.toCanvasCoordinates(componentData.position);
     return Positioned(
       left: pos.dx - 24,
@@ -380,8 +387,7 @@ class SimpleDemoEditorState extends State<SimpleDemoEditor> {
             iconData: Icons.edit,
             tooltip: 'edit',
             size: 40,
-            onPressed: () =>
-                showEditComponentDialog(context, componentData),
+            onPressed: () => showEditComponentDialog(context, componentData),
           ),
           const SizedBox(width: 12),
           OptionIcon(
@@ -389,16 +395,14 @@ class SimpleDemoEditorState extends State<SimpleDemoEditor> {
             iconData: Icons.link_off,
             tooltip: 'remove links',
             size: 40,
-            onPressed: () =>
-                controller.removeComponentLinks(componentData.id),
+            onPressed: () => controller.removeComponentLinks(componentData.id),
           ),
         ],
       ),
     );
   }
 
-  Widget _componentBottomOptions(
-      ComponentData<MyComponentData> componentData) {
+  Widget _componentBottomOptions(ComponentData<MyComponentData> componentData) {
     final scale = controller.canvasScale;
     final pos = controller.toCanvasCoordinates(componentData.position);
     return Positioned(
@@ -511,8 +515,7 @@ class SimpleDemoEditorState extends State<SimpleDemoEditor> {
 
   // -- Link widget builder --
 
-  Widget buildLinkWidget(
-      BuildContext context, LinkData<MyLinkData> linkData) {
+  Widget buildLinkWidget(BuildContext context, LinkData<MyLinkData> linkData) {
     const double linkLabelSize = 32;
     final linkStartLabelPosition = _labelPosition(
       linkData.linkPoints.first,
@@ -539,14 +542,12 @@ class SimpleDemoEditorState extends State<SimpleDemoEditor> {
           linkData.data?.endLabel ?? '',
           linkLabelSize,
         ),
-        if (selectedLinkId == linkData.id)
-          _showLinkOptions(context, linkData),
+        if (selectedLinkId == linkData.id) _showLinkOptions(context, linkData),
       ],
     );
   }
 
-  Widget _showLinkOptions(
-      BuildContext context, LinkData<MyLinkData> linkData) {
+  Widget _showLinkOptions(BuildContext context, LinkData<MyLinkData> linkData) {
     final nPos = controller.toCanvasCoordinates(tapLinkPosition);
     return Positioned(
       left: nPos.dx,
@@ -567,11 +568,7 @@ class SimpleDemoEditorState extends State<SimpleDemoEditor> {
           ),
           const SizedBox(width: 8),
           GestureDetector(
-            onTap: () => showEditLinkDialog(
-              context,
-              linkData,
-              controller,
-            ),
+            onTap: () => showEditLinkDialog(context, linkData, controller),
             child: Container(
               decoration: BoxDecoration(
                 color: Colors.grey.withValues(alpha: 0.7),
@@ -617,7 +614,10 @@ class SimpleDemoEditorState extends State<SimpleDemoEditor> {
       point1 -
           Offset(labelSize, labelSize) +
           normalized * labelSize +
-          VectorUtils.getPerpendicularVectorToVector(normalized, clockwise: left) *
+          VectorUtils.getPerpendicularVectorToVector(
+                normalized,
+                clockwise: left,
+              ) *
               labelSize,
     );
   }
@@ -631,8 +631,7 @@ class SimpleDemoEditorState extends State<SimpleDemoEditor> {
         child: CustomPaint(
           size: Size.infinite,
           painter: GridPainter(
-            offset:
-                controller.canvasPosition / controller.canvasScale,
+            offset: controller.canvasPosition / controller.canvasScale,
             scale: controller.canvasScale,
             lineWidth: (controller.canvasScale < 1.0)
                 ? controller.canvasScale
@@ -645,8 +644,7 @@ class SimpleDemoEditorState extends State<SimpleDemoEditor> {
       DragTarget<ComponentData<MyComponentData>>(
         builder: (_, __, ___) => const SizedBox.shrink(),
         onWillAcceptWithDetails:
-            (DragTargetDetails<ComponentData<MyComponentData>> data) =>
-                true,
+            (DragTargetDetails<ComponentData<MyComponentData>> data) => true,
         onAcceptWithDetails:
             (DragTargetDetails<ComponentData<MyComponentData>> details) =>
                 _onAcceptWithDetails(details, context),
@@ -662,8 +660,7 @@ class SimpleDemoEditorState extends State<SimpleDemoEditor> {
     if (renderObject == null || renderObject is! RenderBox) return;
     final localOffset = renderObject.globalToLocal(details.offset);
     final componentData = details.data;
-    final componentPosition =
-        controller.fromCanvasCoordinates(localOffset);
+    final componentPosition = controller.fromCanvasCoordinates(localOffset);
     final componentId = controller.addComponent(
       ComponentData<MyComponentData>(
         position: componentPosition,
@@ -676,49 +673,14 @@ class SimpleDemoEditorState extends State<SimpleDemoEditor> {
     controller.bringToFrontWithChildren(componentId);
   }
 
-  // -- Minimap widget --
-
-  final _miniMapTransformController = TransformationController();
-
-  Widget _buildMiniMap() {
-    return ListenableBuilder(
-      listenable: controller,
-      builder: (context, _) {
-        final components = controller.componentsSorted;
-        if (components.isEmpty) {
-          return Container(
-            color: const Color(0xFFE0E0E0).withValues(alpha: 0.9),
-          );
-        }
-
-        return Container(
-          color: const Color(0xFFE0E0E0).withValues(alpha: 0.9),
-          child: InteractiveViewer(
-            transformationController: _miniMapTransformController,
-            minScale: 0.5,
-            maxScale: 5.0,
-            child: CustomPaint(
-              size: const Size(320, 240),
-              painter: _MiniMapPainter(
-                components: components,
-                links: controller.links.values.toList(),
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-
   // -- Build --
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      showPerformanceOverlay: false,
-      home: Scaffold(
-        body: SafeArea(
-          child: Stack(
+    return Scaffold(
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, box) => Stack(
             children: [
               Container(color: Colors.grey),
               Positioned.fill(
@@ -739,8 +701,7 @@ class SimpleDemoEditorState extends State<SimpleDemoEditor> {
                         if (isReadyToConnect) {
                           isReadyToConnect = false;
                           if (selectedComponentId != null) {
-                            controller
-                                .updateComponent(selectedComponentId);
+                            controller.updateComponent(selectedComponentId);
                           }
                         } else {
                           selectedComponentId = null;
@@ -754,8 +715,7 @@ class SimpleDemoEditorState extends State<SimpleDemoEditor> {
                       setState(() {
                         if (isMultipleSelectionOn) {
                           if (multipleSelected.contains(componentId)) {
-                            removeComponentFromMultipleSelection(
-                                componentId);
+                            removeComponentFromMultipleSelection(componentId);
                             hideComponentHighlight(componentId);
                           } else {
                             addComponentToMultipleSelection(componentId);
@@ -766,7 +726,9 @@ class SimpleDemoEditorState extends State<SimpleDemoEditor> {
                           if (isReadyToConnect) {
                             isReadyToConnect = false;
                             final connected = connectComponents(
-                                selectedComponentId, componentId);
+                              selectedComponentId,
+                              componentId,
+                            );
                             if (connected) {
                               selectedComponentId = null;
                             } else {
@@ -798,15 +760,17 @@ class SimpleDemoEditorState extends State<SimpleDemoEditor> {
                           for (final connection in cmp.connections) {
                             if (connection is OutgoingConnection &&
                                 multipleSelected.contains(
-                                    connection.otherComponentId)) {
+                                  connection.otherComponentId,
+                                )) {
                               controller.moveAllLinkJoints(
-                                  connection.linkId, positionDelta);
+                                connection.linkId,
+                                positionDelta,
+                              );
                             }
                           }
                         }
                       } else {
-                        controller.moveComponent(
-                            componentId, positionDelta);
+                        controller.moveComponent(componentId, positionDelta);
                       }
                       lastFocalPoint = details.localFocalPoint;
                       controller.updateCanvas();
@@ -821,7 +785,8 @@ class SimpleDemoEditorState extends State<SimpleDemoEditor> {
                         showLinkOption(
                           linkId,
                           controller.fromCanvasCoordinates(
-                              details.localPosition),
+                            details.localPosition,
+                          ),
                         );
                       });
                     },
@@ -886,8 +851,7 @@ class SimpleDemoEditorState extends State<SimpleDemoEditor> {
                       controller.updateLinkEndpoints(linkId);
                       hideLinkOption();
                     },
-                    onLinkJointScaleUpdate:
-                        (jointIndex, linkId, details) {
+                    onLinkJointScaleUpdate: (jointIndex, linkId, details) {
                       controller.setLinkJointPosition(
                         linkId,
                         details.localFocalPoint,
@@ -913,18 +877,16 @@ class SimpleDemoEditorState extends State<SimpleDemoEditor> {
                   children: [
                     Visibility(
                       visible: isMiniMapVisible,
-                      child: SizedBox(
-                        width: 320,
-                        height: 240,
-                        child: Container(
-                          decoration: BoxDecoration(
-                            border: Border.all(
-                              color: Colors.black,
-                              width: 2,
-                            ),
-                          ),
-                          child: ClipRect(child: _buildMiniMap()),
+                      child: DiagramMinimap(
+                        nodePainter: _paintOverviewNode,
+                        controller: controller,
+                        viewportSize: Size(
+                          box.maxWidth - 32,
+                          box.maxHeight - 32,
                         ),
+                        size: box.maxWidth < 600
+                            ? const Size(110, 82)
+                            : const Size(200, 150),
                       ),
                     ),
                     GestureDetector(
@@ -937,9 +899,9 @@ class SimpleDemoEditorState extends State<SimpleDemoEditor> {
                         color: Colors.grey[300],
                         child: Padding(
                           padding: const EdgeInsets.all(4),
-                          child: Text(isMiniMapVisible
-                              ? 'hide minimap'
-                              : 'show minimap'),
+                          child: Text(
+                            isMiniMapVisible ? 'hide minimap' : 'show minimap',
+                          ),
                         ),
                       ),
                     ),
@@ -952,120 +914,121 @@ class SimpleDemoEditorState extends State<SimpleDemoEditor> {
                 alignment: Alignment.bottomLeft,
                 child: Padding(
                   padding: const EdgeInsets.all(24),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      OptionIcon(
-                        color: Colors.grey.withValues(alpha: 0.7),
-                        iconData: isOptionsVisible
-                            ? Icons.menu_open
-                            : Icons.menu,
-                        shape: BoxShape.rectangle,
-                        onPressed: () {
-                          setState(() {
-                            isOptionsVisible = !isOptionsVisible;
-                          });
-                        },
-                      ),
-                      const SizedBox(width: 8),
-                      Visibility(
-                        visible: isOptionsVisible,
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            OptionIcon(
-                              tooltip: 'reset view',
-                              color:
-                                  Colors.grey.withValues(alpha: 0.7),
-                              iconData: Icons.replay,
-                              onPressed: resetView,
-                            ),
-                            const SizedBox(width: 8),
-                            OptionIcon(
-                              tooltip: 'delete all',
-                              color:
-                                  Colors.grey.withValues(alpha: 0.7),
-                              iconData: Icons.delete_forever,
-                              onPressed: removeAll,
-                            ),
-                            const SizedBox(width: 8),
-                            OptionIcon(
-                              tooltip: isGridVisible
-                                  ? 'hide grid'
-                                  : 'show grid',
-                              color:
-                                  Colors.grey.withValues(alpha: 0.7),
-                              iconData: isGridVisible
-                                  ? Icons.grid_off
-                                  : Icons.grid_on,
-                              onPressed: () {
-                                setState(() {
-                                  isGridVisible = !isGridVisible;
-                                });
-                              },
-                            ),
-                            const SizedBox(width: 8),
-                            Column(
-                              mainAxisAlignment: MainAxisAlignment.end,
-                              children: [
-                                Visibility(
-                                  visible: isMultipleSelectionOn,
-                                  child: Column(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.end,
-                                    children: [
-                                      OptionIcon(
-                                        tooltip: 'select all',
-                                        color: Colors.grey
-                                            .withValues(alpha: 0.7),
-                                        iconData: Icons.all_inclusive,
-                                        onPressed: selectAll,
-                                      ),
-                                      const SizedBox(height: 8),
-                                      OptionIcon(
-                                        tooltip: 'duplicate selected',
-                                        color: Colors.grey
-                                            .withValues(alpha: 0.7),
-                                        iconData: Icons.copy,
-                                        onPressed: duplicateSelected,
-                                      ),
-                                      const SizedBox(height: 8),
-                                      OptionIcon(
-                                        tooltip: 'remove selected',
-                                        color: Colors.grey
-                                            .withValues(alpha: 0.7),
-                                        iconData: Icons.delete,
-                                        onPressed: removeSelected,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                OptionIcon(
-                                  tooltip: isMultipleSelectionOn
-                                      ? 'cancel multiselection'
-                                      : 'enable multiselection',
-                                  color: Colors.grey
-                                      .withValues(alpha: 0.7),
-                                  iconData: isMultipleSelectionOn
-                                      ? Icons.group_work
-                                      : Icons.group_work_outlined,
-                                  onPressed: () {
-                                    setState(() {
-                                      if (isMultipleSelectionOn) {
-                                        turnOffMultipleSelection();
-                                      } else {
-                                        turnOnMultipleSelection();
-                                      }
-                                    });
-                                  },
-                                ),
-                              ],
-                            ),
-                          ],
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        OptionIcon(
+                          color: Colors.grey.withValues(alpha: 0.7),
+                          iconData: isOptionsVisible
+                              ? Icons.menu_open
+                              : Icons.menu,
+                          shape: BoxShape.rectangle,
+                          onPressed: () {
+                            setState(() {
+                              isOptionsVisible = !isOptionsVisible;
+                            });
+                          },
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: 8),
+                        Visibility(
+                          visible: isOptionsVisible,
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              OptionIcon(
+                                tooltip: 'reset view',
+                                color: Colors.grey.withValues(alpha: 0.7),
+                                iconData: Icons.replay,
+                                onPressed: resetView,
+                              ),
+                              const SizedBox(width: 8),
+                              OptionIcon(
+                                tooltip: 'delete all',
+                                color: Colors.grey.withValues(alpha: 0.7),
+                                iconData: Icons.delete_forever,
+                                onPressed: removeAll,
+                              ),
+                              const SizedBox(width: 8),
+                              OptionIcon(
+                                tooltip: isGridVisible
+                                    ? 'hide grid'
+                                    : 'show grid',
+                                color: Colors.grey.withValues(alpha: 0.7),
+                                iconData: isGridVisible
+                                    ? Icons.grid_off
+                                    : Icons.grid_on,
+                                onPressed: () {
+                                  setState(() {
+                                    isGridVisible = !isGridVisible;
+                                  });
+                                },
+                              ),
+                              const SizedBox(width: 8),
+                              Column(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  Visibility(
+                                    visible: isMultipleSelectionOn,
+                                    child: Column(
+                                      mainAxisAlignment: MainAxisAlignment.end,
+                                      children: [
+                                        OptionIcon(
+                                          tooltip: 'select all',
+                                          color: Colors.grey.withValues(
+                                            alpha: 0.7,
+                                          ),
+                                          iconData: Icons.all_inclusive,
+                                          onPressed: selectAll,
+                                        ),
+                                        const SizedBox(height: 8),
+                                        OptionIcon(
+                                          tooltip: 'duplicate selected',
+                                          color: Colors.grey.withValues(
+                                            alpha: 0.7,
+                                          ),
+                                          iconData: Icons.copy,
+                                          onPressed: duplicateSelected,
+                                        ),
+                                        const SizedBox(height: 8),
+                                        OptionIcon(
+                                          tooltip: 'remove selected',
+                                          color: Colors.grey.withValues(
+                                            alpha: 0.7,
+                                          ),
+                                          iconData: Icons.delete,
+                                          onPressed: removeSelected,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  OptionIcon(
+                                    tooltip: isMultipleSelectionOn
+                                        ? 'cancel multiselection'
+                                        : 'enable multiselection',
+                                    color: Colors.grey.withValues(alpha: 0.7),
+                                    iconData: isMultipleSelectionOn
+                                        ? Icons.group_work
+                                        : Icons.group_work_outlined,
+                                    onPressed: () {
+                                      setState(() {
+                                        if (isMultipleSelectionOn) {
+                                          turnOffMultipleSelection();
+                                        } else {
+                                          turnOnMultipleSelection();
+                                        }
+                                      });
+                                    },
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -1101,34 +1064,14 @@ class SimpleDemoEditorState extends State<SimpleDemoEditor> {
                           color: Colors.grey[300],
                           child: Padding(
                             padding: const EdgeInsets.all(4),
-                            child: Text(isMenuVisible
-                                ? 'hide menu'
-                                : 'show menu'),
+                            child: Text(
+                              isMenuVisible ? 'hide menu' : 'show menu',
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ],
-                ),
-              ),
-
-              // Back button
-              Positioned(
-                top: 8,
-                left: 8,
-                child: ElevatedButton(
-                  style: ButtonStyle(
-                    backgroundColor:
-                        WidgetStateProperty.all(Colors.blue),
-                  ),
-                  child: const Row(
-                    children: [
-                      Icon(Icons.arrow_back, size: 16),
-                      SizedBox(width: 8),
-                      Text('BACK TO MENU'),
-                    ],
-                  ),
-                  onPressed: () => Navigator.pop(context),
                 ),
               ),
             ],
@@ -1139,218 +1082,37 @@ class SimpleDemoEditorState extends State<SimpleDemoEditor> {
   }
 }
 
-// Minimap painter that renders real component shapes
-class _MiniMapPainter extends CustomPainter {
-  final List<ComponentData<MyComponentData>> components;
-  final List<LinkData<MyLinkData>> links;
-
-  _MiniMapPainter({required this.components, required this.links});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (components.isEmpty) return;
-
-    // Calculate bounds of all components
-    double minX = double.infinity, minY = double.infinity;
-    double maxX = double.negativeInfinity, maxY = double.negativeInfinity;
-    for (final c in components) {
-      if (c.position.dx < minX) minX = c.position.dx;
-      if (c.position.dy < minY) minY = c.position.dy;
-      if (c.position.dx + c.size.width > maxX) {
-        maxX = c.position.dx + c.size.width;
-      }
-      if (c.position.dy + c.size.height > maxY) {
-        maxY = c.position.dy + c.size.height;
-      }
-    }
-
-    final contentWidth = maxX - minX;
-    final contentHeight = maxY - minY;
-    if (contentWidth <= 0 || contentHeight <= 0) return;
-
-    // Add padding
-    const padding = 20.0;
-    final scaleX = (size.width - padding * 2) / contentWidth;
-    final scaleY = (size.height - padding * 2) / contentHeight;
-    final scale = scaleX < scaleY ? scaleX : scaleY;
-
-    final offsetX =
-        padding + (size.width - padding * 2 - contentWidth * scale) / 2;
-    final offsetY =
-        padding + (size.height - padding * 2 - contentHeight * scale) / 2;
-
-    // Draw links
-    final linkPaint = Paint()
-      ..color = Colors.grey
-      ..strokeWidth = 1
-      ..style = PaintingStyle.stroke;
-    for (final link in links) {
-      final points = link.linkPoints;
-      if (points.length >= 2) {
-        for (int i = 0; i < points.length - 1; i++) {
-          canvas.drawLine(
-            Offset(
-              (points[i].dx - minX) * scale + offsetX,
-              (points[i].dy - minY) * scale + offsetY,
-            ),
-            Offset(
-              (points[i + 1].dx - minX) * scale + offsetX,
-              (points[i + 1].dy - minY) * scale + offsetY,
-            ),
-            linkPaint,
-          );
-        }
-      }
-    }
-
-    // Draw components with real shapes
-    for (final c in components) {
-      final x = (c.position.dx - minX) * scale + offsetX;
-      final y = (c.position.dy - minY) * scale + offsetY;
-      final w = c.size.width * scale;
-      final h = c.size.height * scale;
-
-      canvas.save();
-      canvas.translate(x, y);
-
-      final path = _componentPath(c.type ?? 'rect', Size(w, h));
-
-      final fillPaint = Paint()
-        ..color = c.data?.color ?? Colors.grey
-        ..style = PaintingStyle.fill;
-      canvas.drawPath(path, fillPaint);
-
-      final borderPaint = Paint()
-        ..color = c.data?.borderColor ?? Colors.black
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.5;
-      canvas.drawPath(path, borderPaint);
-
-      canvas.restore();
-    }
-  }
-
-  static Path _componentPath(String type, Size s) {
-    final w = s.width;
-    final h = s.height;
-    final path = Path();
-
-    switch (type) {
-      case 'oval':
-      case 'junction':
-        path.addOval(Rect.fromLTWH(0, 0, w, h));
-
-      case 'round_rect':
-        path.addRRect(RRect.fromRectAndRadius(
-          Rect.fromLTWH(0, 0, w, h),
-          const Radius.circular(16),
-        ));
-
-      case 'crystal':
-        path.moveTo(0, h / 2);
-        path.lineTo(w / 2, 0);
-        path.lineTo(w, h / 2);
-        path.lineTo(w / 2, h);
-        path.close();
-
-      case 'rhomboid':
-        path.moveTo(w / 6, 0);
-        path.lineTo(w, 0);
-        path.lineTo(5 * w / 6, h);
-        path.lineTo(0, h);
-        path.close();
-
-      case 'bean':
-        path.moveTo(w / 5, 0);
-        path.lineTo(4 * w / 5, 0);
-        path.quadraticBezierTo(w, h / 6, w, h / 2);
-        path.quadraticBezierTo(w, 5 * h / 6, 4 * w / 5, h);
-        path.lineTo(w / 5, h);
-        path.quadraticBezierTo(0, 5 * h / 6, 0, h / 2);
-        path.quadraticBezierTo(0, h / 6, w / 5, 0);
-        path.close();
-
-      case 'bean_left':
-        path.moveTo(w / 5, 0);
-        path.lineTo(w, 0);
-        path.lineTo(w, h);
-        path.lineTo(w / 5, h);
-        path.quadraticBezierTo(0, 5 * h / 6, 0, h / 2);
-        path.quadraticBezierTo(0, h / 6, w / 5, 0);
-        path.close();
-
-      case 'bean_right':
-        path.moveTo(0, 0);
-        path.lineTo(4 * w / 5, 0);
-        path.quadraticBezierTo(w, h / 6, w, h / 2);
-        path.quadraticBezierTo(w, 5 * h / 6, 4 * w / 5, h);
-        path.lineTo(0, h);
-        path.close();
-
-      case 'document':
-        path.moveTo(0, 0);
-        path.lineTo(w, 0);
-        path.lineTo(w, 9 * h / 10);
-        path.quadraticBezierTo(3 * w / 4, 7 * h / 10, w / 2, 9 * h / 10);
-        path.quadraticBezierTo(w / 4, 11 * h / 10, 0, 9 * h / 10);
-        path.close();
-
-      case 'hexagon_horizontal':
-        path.moveTo(w / 4, 0);
-        path.lineTo(3 * w / 4, 0);
-        path.lineTo(w, h / 2);
-        path.lineTo(3 * w / 4, h);
-        path.lineTo(w / 4, h);
-        path.lineTo(0, h / 2);
-        path.close();
-
-      case 'hexagon_vertical':
-        path.moveTo(w / 2, 0);
-        path.lineTo(w, h / 4);
-        path.lineTo(w, 3 * h / 4);
-        path.lineTo(w / 2, h);
-        path.lineTo(0, 3 * h / 4);
-        path.lineTo(0, h / 4);
-        path.close();
-
-      case 'bend_left':
-        path.moveTo(w / 10, 0);
-        path.lineTo(w, 0);
-        path.quadraticBezierTo(9 * w / 10, h / 5, 9 * w / 10, h / 2);
-        path.quadraticBezierTo(9 * w / 10, 4 * h / 5, w, h);
-        path.lineTo(w / 10, h);
-        path.quadraticBezierTo(0, 4 * h / 5, 0, h / 2);
-        path.quadraticBezierTo(0, h / 5, w / 10, 0);
-        path.close();
-
-      case 'bend_right':
-        path.moveTo(0, 0);
-        path.lineTo(9 * w / 10, 0);
-        path.quadraticBezierTo(w, h / 5, w, h / 2);
-        path.quadraticBezierTo(w, 4 * h / 5, 9 * w / 10, h);
-        path.lineTo(0, h);
-        path.quadraticBezierTo(w / 10, 4 * h / 5, w / 10, h / 2);
-        path.quadraticBezierTo(w / 10, h / 5, 0, 0);
-        path.close();
-
-      case 'no_corner_rect':
-        path.moveTo(w / 8, 0);
-        path.lineTo(7 * w / 8, 0);
-        path.lineTo(w, h / 8);
-        path.lineTo(w, 7 * h / 8);
-        path.lineTo(7 * w / 8, h);
-        path.lineTo(w / 8, h);
-        path.lineTo(0, 7 * h / 8);
-        path.lineTo(0, h / 8);
-        path.close();
-
-      default: // 'rect', 'body', etc.
-        path.addRect(Rect.fromLTWH(0, 0, w, h));
-    }
-
-    return path;
-  }
-
-  @override
-  bool shouldRepaint(covariant _MiniMapPainter oldDelegate) => true;
+void _paintOverviewNode(
+  Canvas canvas,
+  Rect bounds,
+  ComponentData<MyComponentData> node,
+) {
+  final CustomPainter Function({
+    required Color color,
+    required Color borderColor,
+    required double borderWidth,
+  })
+  create = switch (node.type) {
+    'bean' => BeanPainter.new,
+    'bean_left' => BeanLeftPainter.new,
+    'bean_right' => BeanRightPainter.new,
+    'bend_left' => BendLeftPainter.new,
+    'bend_right' => BendRightPainter.new,
+    'crystal' => CrystalPainter.new,
+    'document' => DocumentPainter.new,
+    'hexagon_horizontal' => HexagonHorizontalPainter.new,
+    'hexagon_vertical' => HexagonVerticalPainter.new,
+    'no_corner_rect' => NoCornerRectPainter.new,
+    'oval' => OvalPainter.new,
+    'rhomboid' => RhomboidPainter.new,
+    'round_rect' => RoundRectPainter.new,
+    'junction' => OvalPainter.new,
+    _ => RectPainter.new,
+  };
+  canvas.translate(bounds.left, bounds.top);
+  create(
+    color: node.data?.color ?? Colors.grey,
+    borderColor: node.data?.borderColor ?? Colors.black,
+    borderWidth: .5,
+  ).paint(canvas, bounds.size);
 }

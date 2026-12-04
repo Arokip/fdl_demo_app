@@ -5,11 +5,7 @@ class RainbowItem extends StatelessWidget {
   final Color color;
   final double width;
 
-  const RainbowItem({
-    super.key,
-    required this.color,
-    required this.width,
-  });
+  const RainbowItem({super.key, required this.color, required this.width});
 
   @override
   Widget build(BuildContext context) {
@@ -23,10 +19,7 @@ class RainbowItem extends StatelessWidget {
 class ComplexRainbowComponent extends StatelessWidget {
   final ComponentData componentData;
 
-  const ComplexRainbowComponent({
-    super.key,
-    required this.componentData,
-  });
+  const ComplexRainbowComponent({super.key, required this.componentData});
 
   @override
   Widget build(BuildContext context) {
@@ -79,9 +72,9 @@ class ComplexRainbowComponent extends StatelessWidget {
             'This is a bit more complex component... try to scroll the rainbow below.',
             style: TextStyle(fontSize: 11),
           ),
-          Center(
+          Expanded(
             child: Padding(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
               child: SizedBox(
                 height: 80,
                 child: ListView(

@@ -285,8 +285,7 @@ class PortsDiagramEditorState extends State<PortsDiagramEditor> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      home: Scaffold(
+    return Scaffold(
         body: SafeArea(
           child: Stack(
             children: [
@@ -323,27 +322,9 @@ class PortsDiagramEditorState extends State<PortsDiagramEditor> {
                   setState(() {});
                 },
               ),
-              Positioned(
-                bottom: 8,
-                left: 8,
-                child: ElevatedButton(
-                  style: ButtonStyle(
-                    backgroundColor: WidgetStateProperty.all(Colors.blue),
-                  ),
-                  child: const Row(
-                    children: [
-                      Icon(Icons.arrow_back, size: 16),
-                      SizedBox(width: 8),
-                      Text('BACK TO MENU'),
-                    ],
-                  ),
-                  onPressed: () => Navigator.pop(context),
-                ),
-              ),
             ],
           ),
         ),
-      ),
     );
   }
 }

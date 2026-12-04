@@ -384,8 +384,7 @@ class HierarchicalDiagramEditorState extends State<HierarchicalDiagramEditor> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      home: Scaffold(
+    return Scaffold(
         body: SafeArea(
           child: Stack(
             children: [
@@ -412,27 +411,9 @@ class HierarchicalDiagramEditorState extends State<HierarchicalDiagramEditor> {
                   child: const Center(child: Text('delete all')),
                 ),
               ),
-              Positioned(
-                bottom: 8,
-                left: 8,
-                child: ElevatedButton(
-                  style: ButtonStyle(
-                    backgroundColor: WidgetStateProperty.all(Colors.blue),
-                  ),
-                  child: const Row(
-                    children: [
-                      Icon(Icons.arrow_back, size: 16),
-                      SizedBox(width: 8),
-                      Text('BACK TO MENU'),
-                    ],
-                  ),
-                  onPressed: () => Navigator.pop(context),
-                ),
-              ),
             ],
           ),
         ),
-      ),
     );
   }
 }

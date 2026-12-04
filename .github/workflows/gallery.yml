@@ -1,0 +1,73 @@
+name: Gallery
+on:
+  pull_request:
+  push:
+    branches: [master, 'release/**']
+  workflow_dispatch:
+    inputs:
+      library_ref:
+        description: Library branch, tag or commit (defaults to the matching branch, then master)
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: fdl_demo_app
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: fdl_demo_app
+      - name: Choose the library revision
+        id: library
+        env:
+          REQUESTED_REF: ${{ inputs.library_ref }}
+          GALLERY_BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          ref="$REQUESTED_REF"
+          if [[ -z "$ref" ]]; then
+            if git ls-remote --exit-code --heads https://github.com/Arokip/flutter_diagram_editor.git "refs/heads/$GALLERY_BRANCH" >/dev/null; then
+              ref="$GALLERY_BRANCH"
+            else
+              ref=master
+            fi
+          fi
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: Arokip/flutter_diagram_editor
+          ref: ${{ steps.library.outputs.ref }}
+          path: flutter_diagram_editor
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.41.9'
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+      - run: flutter build web --release --no-web-resources-cdn --base-href "/${GITHUB_REPOSITORY#*/}/" --dart-define="GALLERY_SOURCE_REF=$GITHUB_SHA"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: fdl_demo_app/build/web
+
+  deploy:
+    if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    needs: verify
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: gallery-pages
+      cancel-in-progress: false
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

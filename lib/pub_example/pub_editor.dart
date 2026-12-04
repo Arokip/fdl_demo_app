@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:diagram_editor/diagram_editor.dart';
 import 'package:flutter/material.dart';
 
-void main() => runApp(const PubDiagramEditor());
+void main() => runApp(const MaterialApp(home: PubDiagramEditor()));
 
 class PubDiagramEditor extends StatefulWidget {
   const PubDiagramEditor({super.key});
@@ -57,9 +57,11 @@ class PubDiagramEditorState extends State<PubDiagramEditor> {
     if (controller
         .getComponent(sourceComponentId)
         .connections
-        .any((connection) =>
-            connection is OutgoingConnection &&
-            connection.otherComponentId == targetComponentId)) {
+        .any(
+          (connection) =>
+              connection is OutgoingConnection &&
+              connection.otherComponentId == targetComponentId,
+        )) {
       return false;
     }
     controller.connect(
@@ -90,115 +92,103 @@ class PubDiagramEditorState extends State<PubDiagramEditor> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      home: Scaffold(
-        body: SafeArea(
-          child: Stack(
-            children: [
-              Container(color: Colors.grey),
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: DiagramEditor<MyComponentData, void>(
-                  controller: controller,
-                  componentBuilder:
-                      (BuildContext context, ComponentData<MyComponentData> component) {
-                    return Container(
-                      decoration: BoxDecoration(
-                        color: component.data?.color,
-                        border: Border.all(
-                          width: 2,
-                          color: (component.data?.isHighlightVisible ?? false)
-                              ? Colors.pink
-                              : Colors.black,
+    return Scaffold(
+      body: SafeArea(
+        child: Stack(
+          children: [
+            Container(color: Colors.grey),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: DiagramEditor<MyComponentData, void>(
+                controller: controller,
+                componentBuilder:
+                    (
+                      BuildContext context,
+                      ComponentData<MyComponentData> component,
+                    ) {
+                      return Container(
+                        decoration: BoxDecoration(
+                          color: component.data?.color,
+                          border: Border.all(
+                            width: 2,
+                            color: (component.data?.isHighlightVisible ?? false)
+                                ? Colors.pink
+                                : Colors.black,
+                          ),
                         ),
-                      ),
-                      child: const Center(child: Text('component')),
-                    );
-                  },
-                  onCanvasTapUp: (TapUpDetails details) {
-                    controller.hideAllLinkJoints();
-                    if (selectedComponentId != null) {
-                      hideComponentHighlight(selectedComponentId);
-                    } else {
-                      controller.addComponent(
-                        ComponentData<MyComponentData>(
-                          size: const Size(96, 72),
-                          position: controller
-                              .fromCanvasCoordinates(details.localPosition),
-                          data: MyComponentData(),
-                        ),
+                        child: const Center(child: Text('component')),
                       );
-                    }
-                  },
-                  onComponentTap: (String componentId) {
-                    controller.hideAllLinkJoints();
-                    bool connected =
-                        connectComponents(selectedComponentId, componentId);
+                    },
+                onCanvasTapUp: (TapUpDetails details) {
+                  controller.hideAllLinkJoints();
+                  if (selectedComponentId != null) {
                     hideComponentHighlight(selectedComponentId);
-                    if (!connected) {
-                      highlightComponent(componentId);
-                    }
-                  },
-                  onComponentLongPress: (String componentId) {
-                    hideComponentHighlight(selectedComponentId);
-                    controller.hideAllLinkJoints();
-                    controller.removeComponent(componentId);
-                  },
-                  onComponentScaleStart: (String componentId,
-                      ScaleStartDetails details) {
-                    lastFocalPoint = details.localFocalPoint;
-                  },
-                  onComponentScaleUpdate: (String componentId,
-                      ScaleUpdateDetails details) {
-                    Offset positionDelta =
-                        details.localFocalPoint - lastFocalPoint;
-                    controller.moveComponent(componentId, positionDelta);
-                    lastFocalPoint = details.localFocalPoint;
-                  },
-                ),
+                  } else {
+                    controller.addComponent(
+                      ComponentData<MyComponentData>(
+                        size: const Size(96, 72),
+                        position: controller.fromCanvasCoordinates(
+                          details.localPosition,
+                        ),
+                        data: MyComponentData(),
+                      ),
+                    );
+                  }
+                },
+                onComponentTap: (String componentId) {
+                  controller.hideAllLinkJoints();
+                  bool connected = connectComponents(
+                    selectedComponentId,
+                    componentId,
+                  );
+                  hideComponentHighlight(selectedComponentId);
+                  if (!connected) {
+                    highlightComponent(componentId);
+                  }
+                },
+                onComponentLongPress: (String componentId) {
+                  hideComponentHighlight(selectedComponentId);
+                  controller.hideAllLinkJoints();
+                  controller.removeComponent(componentId);
+                },
+                onComponentScaleStart:
+                    (String componentId, ScaleStartDetails details) {
+                      lastFocalPoint = details.localFocalPoint;
+                    },
+                onComponentScaleUpdate:
+                    (String componentId, ScaleUpdateDetails details) {
+                      Offset positionDelta =
+                          details.localFocalPoint - lastFocalPoint;
+                      controller.moveComponent(componentId, positionDelta);
+                      lastFocalPoint = details.localFocalPoint;
+                    },
               ),
-              Padding(
-                padding: const EdgeInsets.all(4),
-                child: Row(
-                  children: [
-                    ElevatedButton(
-                      onPressed: () => deleteAllComponents(),
-                      style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.red),
-                      child: const Text('delete all'),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(4),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  ElevatedButton(
+                    onPressed: () => deleteAllComponents(),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.red,
                     ),
-                    const Spacer(),
-                    ElevatedButton(
-                      onPressed: () => serialize(),
-                      child: const Text('serialize'),
-                    ),
-                    const SizedBox(width: 8),
-                    ElevatedButton(
-                      onPressed: () => deserialize(),
-                      child: const Text('deserialize'),
-                    ),
-                  ],
-                ),
-              ),
-              Positioned(
-                bottom: 8,
-                left: 8,
-                child: ElevatedButton(
-                  style: ButtonStyle(
-                    backgroundColor: WidgetStateProperty.all(Colors.blue),
+                    child: const Text('delete all'),
                   ),
-                  child: const Row(
-                    children: [
-                      Icon(Icons.arrow_back, size: 16),
-                      SizedBox(width: 8),
-                      Text('BACK TO MENU'),
-                    ],
+                  ElevatedButton(
+                    onPressed: () => serialize(),
+                    child: const Text('serialize'),
                   ),
-                  onPressed: () => Navigator.pop(context),
-                ),
+                  ElevatedButton(
+                    onPressed: () => deserialize(),
+                    child: const Text('deserialize'),
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -225,11 +215,11 @@ class MyComponentData {
   }
 
   MyComponentData.fromJson(Map<String, dynamic> json)
-      : isHighlightVisible = json['highlight'],
-        color = Color(int.parse(json['color'], radix: 16));
+    : isHighlightVisible = json['highlight'],
+      color = Color(int.parse(json['color'], radix: 16));
 
   Map<String, dynamic> toJson() => {
-        'highlight': isHighlightVisible,
-        'color': color.toARGB32().toRadixString(16),
-      };
+    'highlight': isHighlightVisible,
+    'color': color.toARGB32().toRadixString(16),
+  };
 }

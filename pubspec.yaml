@@ -1,23 +1,27 @@
 name: diagram_editor_apps
-description: "A new Flutter project."
+description: Interactive Flutter diagram_editor examples and on-device frame benchmarks.
 publish_to: "none"
-version: 0.1.0
+version: 2.0.0+1
 
 environment:
-  sdk: ">=3.3.0 <4.0.0"
+  sdk: ">=3.11.0 <4.0.0"
+  flutter: ">=3.41.9"
 
 dependencies:
   flutter:
     sdk: flutter
 
-  # diagram_editor: ^0.2.3
   diagram_editor:
     path: ../flutter_diagram_editor
 
+  cupertino_icons: ^1.0.8
   flutter_colorpicker: ^1.1.0
-  url_launcher: ^6.2.6
+  url_launcher: ^6.3.2
+  shared_preferences: ^2.5.3
 
 dev_dependencies:
+  integration_test:
+    sdk: flutter
   flutter_test:
     sdk: flutter
   flutter_lints: ^3.0.2
